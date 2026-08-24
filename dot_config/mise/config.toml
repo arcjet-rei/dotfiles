@@ -7,7 +7,7 @@ lua = "5.1"
 node = "24"
 python = "3"
 rg = "latest"
-ruby = "latest"
+ruby = { version = "latest", install_env = { RUBY_CONFIGURE_OPTS = "--with-openssl-dir=/opt/homebrew/opt/openssl@3" }, postinstall = "gem pristine --extensions --all" }
 uv = "latest"
 
 [settings]
