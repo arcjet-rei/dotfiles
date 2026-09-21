@@ -18,6 +18,15 @@
 # (default: false)
 pre_sudo = true
 
+# Periodically run `sudo -n -v` so the credential cached by pre_sudo does not
+# expire before the tlmgr step, which invokes sudo near the end of the run.
+# (default: false)
+# WARNING: leaves a live sudo session for the duration of the run.
+sudo_loop = true
+
+# Seconds between `sudo -n -v` refreshes (default when sudo_loop is enabled: 240)
+# sudo_loop_interval = 240
+
 # Sudo command to be used
 # sudo_command = "sudo"
 
@@ -45,8 +54,10 @@ pre_sudo = true
 # Display the time in step titles (default: true)
 # display_time = true
 
-# Don't ask for confirmations (no default value)
-# assume_yes = true
+# Don't ask for confirmations. Passes -y to package managers that support it,
+# including `brew upgrade --formula` and `brew upgrade --cask`.
+# (no default value)
+assume_yes = true
 
 # Do not ask to retry failed steps (default: false)
 # no_retry = true
