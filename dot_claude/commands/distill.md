@@ -21,8 +21,10 @@ Explicitly exclude:
 - Anything that only mattered to this one conversation and won't recur.
 - Restatements of things a `--help`, schema dump, or existing doc already says.
 
-Before writing anything down, grep the existing stores for the fact — a near-duplicate
-under a different name is the common case, not the exception.
+Before writing anything down, grep for the fact in every store, not just memory:
+`~/.claude/CLAUDE.md`, `~/.claude/skills/*/SKILL.md`, this repo's `AGENTS.md` and
+`docs/adrs/`, and the project memory store. A near-duplicate under a different name is
+the common case, not the exception.
 
 **Verify every checkable claim at the moment you record it.** PR and issue state, whether
 a skill or doc you are pointing at exists yet, versions, file paths. A distilled fact
@@ -34,12 +36,31 @@ If nothing durable was learned, say so and stop — do not manufacture findings.
 
 ## Step 2 — Route each learning
 
-Assign every extracted learning to exactly one destination, and say why:
+**First, apply the durability test — before picking a destination.** Ask *where is this
+still true?*
+
+- True in any repo, or about me and how I work → `~/.claude/CLAUDE.md`, or an on-demand
+  skill if it needs a trigger to be worth loading.
+- True of this repo, for everyone who works on it → the repo's `AGENTS.md`, `docs/`, or an
+  ADR — checked in, so it survives every workspace.
+- True only of this checkout, right now → project memory.
+
+Project memory is keyed to the worktree path, so a dev-VM store dies with `dev destroy`.
+Treat it as the **lose-by-default** store: route a learning there only when losing it costs
+nothing. Inside a dev VM (`/mnt/mac/…`) the bar is higher still — nothing you want next
+month goes there.
+
+Then assign every extracted learning to exactly one destination, and say why:
 
 1. **AGENTS.md / repo CLAUDE.md** — a broadly-applicable, durable "always / never"
    principle or contract that binds future work across the project. General principles only.
    Route to **`~/.claude/CLAUDE.md`** instead when the rule is about me, my working habits,
    or anything that must hold across every project and outlive a workspace.
+
+   `~/.claude/CLAUDE.md` holds only what must fire with no cue. If the learning needs a
+   trigger to be worth reading ("before rebasing a stack", "before running a repo gate"),
+   it belongs in the matching skill under `~/.claude/skills/`, with at most a one-line
+   pointer in CLAUDE.md. Check the existing skills before proposing a new one.
 2. **DESIGN_NOTES.md** (or the project's architecture docs) — architecture, data flow,
    type models, pipeline integration, or the _reasoning behind_ a design. Details that are
    too specific or too long for CLAUDE.md live here. When a learning is a rule in
@@ -56,10 +77,6 @@ Assign every extracted learning to exactly one destination, and say why:
    (user / feedback / project / reference) and the target file (new or existing). Prefer
    updating an existing memory file over creating a duplicate; call out any that this
    session proved **wrong** and should be deleted.
-
-   Project memory is keyed to the worktree path, so a memory written from a dev-VM
-   workspace is orphaned the moment that VM is destroyed. If the learning must outlive the
-   workspace, route it to `~/.claude/CLAUDE.md` instead.
 
    Set `name:` to the filename stem exactly, and make the filename prefix match the type
    (`feedback_`, `project_`, `reference_`, `user_`). Every `[[link]]` you write must

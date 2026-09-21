@@ -9,9 +9,12 @@ anything until I approve**.
 - View the project store at `~/.claude/projects/<this-project>/memory/`, including its
   `MEMORY.md` index. There is no global memory store — the global-scope equivalent is
   `~/.claude/CLAUDE.md`, so read that too and treat it as an always-loaded file.
-- Check `~/.claude/projects/` for memory directories belonging to paths that no longer
-  exist (destroyed dev-VM worktrees). Report them as orphaned; anything durable in them
-  belongs in `~/.claude/CLAUDE.md`.
+- **Orphan sweep.** A store directory is the worktree path with `/` replaced by `-`, which
+  is ambiguous: a path containing a literal hyphen un-mangles wrong, so naive
+  reconstruction reports live stores as dead. Never call an orphan from the name alone.
+  `-mnt-mac-*` is a destroyed dev-VM worktree and is always orphaned. For every other
+  store, confirm the directory is genuinely missing, and list the ones you could not
+  resolve rather than guessing.
 - For each file, report: path, line count, declared frontmatter type
   (user / feedback / project / reference, or none), and whether it is always-loaded
   (index / always-on) or on-demand.
@@ -47,10 +50,23 @@ the criterion it fails:
 5. **Wrong type.** Entries whose frontmatter type doesn't match their content, since the
    type governs when you actually load them (e.g. a durable preference filed as `project`,
    or a correction filed as `reference`).
-6. **Duplication / conflict.** The same fact in multiple files, or two entries that
-   contradict each other.
+6. **Duplication / conflict.** The same fact in multiple memory files, or two entries that
+   contradict each other — and also the same fact in memory *and* in `~/.claude/CLAUDE.md`,
+   a skill, or `AGENTS.md`. Cross-store duplicates drift apart silently: keep the
+   authoritative copy and leave at most a one-line pointer.
 7. **Sensitive content.** Anything that looks like a secret, credential structure, or
    internal detail that shouldn't be persisted or committed to git.
+8. **Workspace-fragile.** A fact in a *live* project store that is true of the repo or of
+   me rather than of this checkout — one `dev destroy` from gone. Route it out to
+   `~/.claude/CLAUDE.md`, a skill, or the repo itself. Same test as `/distill` Step 2.
+
+## Step 2b — Triage every orphaned store
+
+An orphaned store is work, not a line in the report. Read each file in it and assign:
+**promote** (to `~/.claude/CLAUDE.md` or a named skill — say which, and show the text),
+**fold** (into an existing file in a live store), or **delete** (workspace-local, or
+overtaken by events). Verify before promoting: an orphaned fact is months old, and its PR
+numbers, versions and file paths have moved.
 
 ## Step 3 — Report
 
