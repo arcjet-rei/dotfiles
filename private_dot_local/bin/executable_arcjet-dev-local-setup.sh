@@ -52,11 +52,17 @@ fi
 # toolchain config in the repo. mise auto-loads everything in
 # ~/.config/mise/conf.d/.
 #
-# claude is intentionally NOT listed here — it's in dev/mise.toml as a
-# shared team tool, and conf.d entries don't reliably override the
-# global config.toml when both define the same tool (config.toml wins
-# in cwd-local walks). Bump claude in dev/mise.toml directly when a new
-# version is wanted.
+# claude and ripgrep are intentionally NOT listed here — both are in
+# dev/mise.toml as shared team tools, and conf.d entries don't reliably
+# override the global config.toml when both define the same tool
+# (config.toml wins in cwd-local walks). Bump either in dev/mise.toml
+# directly when a new version is wanted.
+#
+# Duplicating a shared pin here does not just shadow it, it breaks the
+# tool outright. setup.sh runs this script from ${HOME}, the one
+# directory where the global config.toml wins, so `mise install` below
+# installs dev/mise.toml's version; every other cwd resolves to the
+# conf.d version, which was never installed, so nothing lands on PATH.
 #
 # starship renders the Claude Code status line through the starship-claude
 # wrapper copied above; the wrapper calls a bare `starship`, so the mise shim
@@ -79,7 +85,6 @@ fzf = "0.56.3"
 lazygit = "0.44.1"
 neovim = "0.12.1"
 opam = "2.5.1"
-ripgrep = "14.1.1"
 ruby = "3.4.9"
 starship = "1.26.0"
 PERSONAL_MISE_EOF
@@ -304,44 +309,83 @@ fi
 
 # Install polytoken (personal eval). The host's polytoken is a macOS
 # binary and won't run in these Linux arm64 VMs, and polytoken has no
-# mise plugin, so pin the Linux arm64 release from dl.polytoken.dev
+# mise plugin, so fetch the Linux arm64 release from dl.polytoken.dev
 # directly.
 #
 # Upstream ships a shell installer (curl -fsS https://get.polytoken.dev |
-# bash). We deliberately do not use it: pinning a version and checksum
-# here keeps the install reproducible and avoids piping a remote script
-# into bash on every VM build. This mirrors what the installer does —
-# fetch the bare binary and verify it against the release SHA256SUMS.
+# bash). We deliberately do not use it: fetching the bare binary keeps a
+# remote script out of every VM build.
 #
-# To bump: pick a version from https://dl.polytoken.dev/channels.json
-# ("latest" or "stable"), then take the linux-arm64/polytoken line from
-# https://dl.polytoken.dev/<version>/SHA256SUMS.linux. Note that file
-# lists both the raw binary and a .zip — we want the raw binary.
-# Idempotent: skipped when the installed binary reports the pinned
-# version.
-POLYTOKEN_VERSION="0.6.10"
-POLYTOKEN_SHA256="eb300e5a49756b8640e97a8752a0d29b8f2d309aaf0e9869e41dfea994f039de"
+# This tracks a channel rather than a fixed version. Upstream removes a
+# release's binaries as soon as the next release is published, so a pinned
+# version starts 404ing the moment polytoken ships again. The version is
+# resolved from channels.json at install time and the download is checked
+# against that release's own SHA256SUMS.linux.
+#
+# Both of those come from dl.polytoken.dev, so the checksum catches a
+# corrupted or truncated transfer but is not independent of the server
+# serving the binary. channels.json advertises required_keys, but no
+# detached signature is published for SHA256SUMS.linux (.asc, .sig and
+# .minisig all 404), so there is nothing stronger to verify against.
+#
+# Set POLYTOKEN_CHANNEL=stable to trail latest. jq is in the base image
+# (dev/cloud-init.yml). Idempotent: skipped when the installed binary
+# already reports the resolved version. Warns and continues on failure so a
+# CDN outage does not abort the rest of this script.
+POLYTOKEN_CHANNEL="${POLYTOKEN_CHANNEL:-latest}"
 POLYTOKEN_BIN="${HOME}/.local/bin/polytoken"
-polytoken_needs_install=1
-if [[ -x ${POLYTOKEN_BIN} ]] && "${POLYTOKEN_BIN}" --version 2>/dev/null | grep -qF "${POLYTOKEN_VERSION}"; then
-	polytoken_needs_install=0
-fi
-if ((polytoken_needs_install)); then
-	echo "==> Installing polytoken ${POLYTOKEN_VERSION}..."
-	pt_tmp="$(mktemp -d)"
-	# trunk-ignore(shellcheck/SC2064): expand pt_tmp now so the trap can find it
-	trap "rm -rf '${pt_tmp}'" EXIT
+
+install_polytoken() {
+	local version sha pt_tmp pt_download
+
+	version="$(curl -fsSL --proto '=https' --tlsv1.2 --retry 3 \
+		https://dl.polytoken.dev/channels.json |
+		jq -re --arg channel "${POLYTOKEN_CHANNEL}" '.channels[$channel]')" || {
+		echo "  Could not resolve the polytoken ${POLYTOKEN_CHANNEL} channel"
+		return 1
+	}
+	# The resolved value is interpolated into the download URLs below, so
+	# check its shape before trusting it that far.
+	if [[ ! ${version} =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+		echo "  polytoken channel ${POLYTOKEN_CHANNEL} gave an unexpected version: ${version}"
+		return 1
+	fi
+
+	if [[ -x ${POLYTOKEN_BIN} ]] && "${POLYTOKEN_BIN}" --version 2>/dev/null | grep -qF "${version}"; then
+		echo "==> polytoken ${version} already installed"
+		return 0
+	fi
+
+	echo "==> Installing polytoken ${version} (${POLYTOKEN_CHANNEL} channel)..."
+
+	# SHA256SUMS.linux lists both the raw binary and a .zip for each
+	# architecture; match the raw linux-arm64 path exactly.
+	sha="$(curl -fsSL --proto '=https' --tlsv1.2 --retry 3 \
+		"https://dl.polytoken.dev/${version}/SHA256SUMS.linux" |
+		awk '$2 == "linux-arm64/polytoken" { print $1 }')"
+	if [[ ! ${sha} =~ ^[0-9a-f]{64}$ ]]; then
+		echo "  No linux-arm64 checksum in the polytoken ${version} SHA256SUMS.linux"
+		return 1
+	fi
+
+	pt_tmp="$(mktemp -d)" || return 1
 	pt_download="${pt_tmp}/polytoken"
+	# trunk-ignore(shellcheck/SC2064): expand pt_tmp now so the trap can find it
+	trap "rm -rf '${pt_tmp}'" RETURN
+
+	# Every step below needs an explicit `|| return 1`. This function is
+	# called as `install_polytoken || echo ...`, and bash disables `set -e`
+	# throughout the body of a function invoked on the left of `||`. Without
+	# these, a failed download or a mismatched checksum would fall through to
+	# `install` and put an unverified binary on PATH.
 	curl -fsSL --proto '=https' --tlsv1.2 --retry 3 \
-		"https://dl.polytoken.dev/${POLYTOKEN_VERSION}/linux-arm64/polytoken" \
-		-o "${pt_download}"
-	echo "${POLYTOKEN_SHA256}  ${pt_download}" | sha256sum -c -
-	install -m 0755 "${pt_download}" "${POLYTOKEN_BIN}"
-	rm -rf "${pt_tmp}"
-	trap - EXIT
-else
-	echo "==> polytoken ${POLYTOKEN_VERSION} already installed"
-fi
+		"https://dl.polytoken.dev/${version}/linux-arm64/polytoken" \
+		-o "${pt_download}" || return 1
+	echo "${sha}  ${pt_download}" | sha256sum -c - || return 1
+	install -m 0755 "${pt_download}" "${POLYTOKEN_BIN}" || return 1
+}
+
+install_polytoken || echo "  Skipped polytoken install (see above)"
 
 
 # Link host polytoken config into the VM, mirroring how setup.sh links
