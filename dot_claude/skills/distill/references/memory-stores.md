@@ -31,9 +31,10 @@ skills). If either appears, its contents belong in CLAUDE.md or a skill.
 (`find-skills` and `smithery-ai-cli`, which point into `~/.agents/skills/`),
 `asd-ste100` (a third-party clone), and plugin skills under `~/.claude/plugins/`.
 
-**Managed by chezmoi:** `distill` and `audit-memory` live in
-`~/.local/share/chezmoi/dot_claude/skills/`. Edit them there and run
-`chezmoi apply`; an edit made only under `~/.claude/skills/` is overwritten.
+**Managed by chezmoi:** `distill` (including `references/memory-stores.md`) and
+`audit-memory`, among others. `chezmoi managed` is the authority: check it before
+editing any file under `~/.claude/` or a dotfile, edit the source under
+`~/.local/share/chezmoi`, and run `chezmoi apply`.
 
 ## Scope test
 

@@ -26,6 +26,8 @@ captured somewhere. For each, write one line: the learning, and where it came
 from (a bug you hit, a correction I gave, an invariant you found, an external
 fact).
 
+If `/distill` already ran in this session, review only what happened after it.
+
 Leave out:
 
 - Anything reconstructable from the code, `AGENTS.md`, `docs/`, an ADR, or git
@@ -41,7 +43,8 @@ duplicate under a different name is the common case.
 
 Verify each checkable claim as you record it (see "Verify before recording" in
 the store map). Call out any existing memory, skill line or CLAUDE.md rule that
-this session proved **wrong**.
+this session proved **wrong**, and any claim you made earlier in the session that
+later turned out wrong, so that it is not recorded.
 
 If nothing durable was learned, say so and stop. Do not manufacture findings.
 
@@ -96,6 +99,10 @@ Report each always-loaded file you would change with its token estimate now and
 after the change, against the budget in the store map. For an `AGENTS.md` edit,
 also give what it adds to the total the repo `CLAUDE.md` imports.
 
+If an addition would take an always-loaded file over its budget, include in the
+same proposal the trim that brings it back under: a bullet to shorten, merge or
+move to a skill. Do not leave the overrun for the next `/audit-memory`.
+
 ## Step 4 — Apply (only after I say so)
 
 Wait for approval, then apply only the approved changes. Copy each file before
@@ -103,8 +110,9 @@ editing it, and show a diff against the copy afterwards.
 
 - Memory file added or changed: update `MEMORY.md` in the same pass.
 - CLAUDE.md changed: update its "Last verified" date.
-- A skill under chezmoi (see the store map): edit the source, then
-  `chezmoi apply`.
+- Run `chezmoi managed` and check every file you are about to edit against it. For
+  a managed file, edit the source under `~/.local/share/chezmoi`, then
+  `chezmoi apply`; an edit to the deployed copy is reverted on the next apply.
 - Repo changes: follow the repo's issue, branch and PR process; don't commit
   them to whatever branch is checked out.
 - Report each always-loaded file's token estimate before and after.

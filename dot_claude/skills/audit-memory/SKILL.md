@@ -28,7 +28,9 @@ files, `metadata.type`. Give `MEMORY.md` its line count as well.
   loads: a one-line `@AGENTS.md` can bring in tens of thousands of tokens.
 - `~/.claude/notes/active-tasks.md`: entries and their dates.
 - Every project memory store under `~/.claude/projects/*/memory/`: `MEMORY.md`
-  and each topic file.
+  and each topic file. Inventory and orphan-sweep all of them, but assess the
+  content (Step 2) only of this repo's store and the user-level files above;
+  another repo's store is audited from a session in that repo.
 - `~/.claude/memory/` and `~/.claude/rules/`: if either exists, flag it (see the
   store map).
 
@@ -52,6 +54,16 @@ call a store orphaned from its name alone.
   mounted, and treat a transcript modified in the last few days as a sign of
   life.
 - List the stores you could not resolve rather than guessing.
+- Store directories start with `-`, which this machine's `find` (bfs) reads as an
+  option, and a store with no transcripts makes a zsh glob fail with
+  `no matches found`. Prefix paths with `./` and avoid bare globs:
+
+  ```bash
+  cd ~/.claude/projects && for d in */; do d=${d%/}; [ -d "./$d/memory" ] || continue
+    t=$(ls -t "./$d" 2>/dev/null | grep '\.jsonl$' | head -1)
+    echo "$(ls -A "./$d/memory" | wc -l | tr -d ' ') entries | last ${t:+$(stat -f %Sm -t %F "./$d/$t")} | $d"
+  done
+  ```
 
 ## Step 2 — Flag issues
 
@@ -132,8 +144,9 @@ editing it, and show a diff against the copy afterwards.
 
 - Update `MEMORY.md` pointers in the same pass as any memory file change.
 - Update "Last verified" in any CLAUDE.md you change.
-- A skill under chezmoi (see the store map): edit the source, then
-  `chezmoi apply`.
+- Run `chezmoi managed` and check every file you are about to edit against it. For
+  a managed file, edit the source under `~/.local/share/chezmoi`, then
+  `chezmoi apply`; an edit to the deployed copy is reverted on the next apply.
 - Keep `~/.claude/CLAUDE.md` under ~3,000 tokens and `MEMORY.md` under ~150
   lines, with the most important rules near the top. Report each always-loaded
   file's token estimate before and after.
