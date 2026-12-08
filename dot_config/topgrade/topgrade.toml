@@ -16,13 +16,7 @@
 # Run `sudo -v` to cache credentials at the start of the run
 # This avoids a blocking password prompt in the middle of an unattended run
 # (default: false)
-pre_sudo = true
-
-# Periodically run `sudo -n -v` so the credential cached by pre_sudo does not
-# expire before the tlmgr step, which invokes sudo near the end of the run.
-# (default: false)
-# WARNING: leaves a live sudo session for the duration of the run.
-sudo_loop = true
+# pre_sudo = false
 
 # Seconds between `sudo -n -v` refreshes (default when sudo_loop is enabled: 240)
 # sudo_loop_interval = 240
@@ -32,6 +26,7 @@ sudo_loop = true
 
 # Disable specific steps - same options as the command line flag
 # disable = ["system", "emacs"]
+disable = ["emacs"]
 
 # Ignore failures for these steps
 # ignore_failures = ["powershell"]
@@ -124,6 +119,9 @@ cleanup = true
 # "Custom command using interactive shell (unix)" = "-i vim_upgrade"
 "Treesitter updates" = "nvim --headless '+TSUpdate' +qa"
 "LazyVim updates" = "nvim --headless '+Lazy! sync' +qa"
+# Spacemacs manages its packages through configuration layers, so update them with
+# its own updater instead of topgrade's built-in emacs step (disabled above).
+"Spacemacs packages" = "/opt/homebrew/bin/emacs --batch -l ~/.emacs.d/early-init.el -l ~/.emacs.d/init.el --eval '(configuration-layer/update-packages t)'"
 
 
 [python]
