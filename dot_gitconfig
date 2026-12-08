@@ -1,7 +1,7 @@
 [user]
 	name = 零Rei
 	email = 212411920+arcjet-rei@users.noreply.github.com
-	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG4dWBe37BBLcRIrxzvwVF/R2LBXPHTXd8QaD0TdLo84 moribito-github-ssh-sign
+	signingkey = ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC1D2yUYLe1S87sfQJKze9UE9XF7kus+fZ1aIobgY5MlIac1D4Ej9lE6OhU+8T+IsoDBzGkqYUZv+MXNFt53y7rNVnl2iRelIdojTbmYes6etI+Elg+2LH7NX9jWs2sRMeOIc/j4lr3jmSFpxlMEU1+CIivVFN//2pExcDm/LGMwEeBWfdzQsVjuJnLvReM6LN2tV+rAtSCeQ+wVJ20X+Ejs1bGG3q3kN0uiYcs21BTSEXij9FrXiMvEF+f6MTAQuOYUw/4T87AEhTxvYmRjophHQ5s/mOZ6ivA3AZH+CvhBHN8J0tn9mKB3oWXeRK6PxnS2N1ngKYoRAi4EdhtdREyCFY95aM+bfK+oBWguSAh0ZhIK6wXlNeBsXIouS4mKJiKlklfruT9L/JHkaFIHCwfVGRZLhJA2kl0bzyI2bx1ypjBj/ngfRZH7pOjkGJUeJ0DjQEj34oXmEDGC+lkBtEQJUDj5OrKBjXgmCTrM5u/XaN9IzCAIHDS4hD7p66+lwFji4QONgjF8zUOm0F1VNv80EaKBWYAaxPNDPiKJuj8vL0IXaoYWDjEIgWnDki96uBHMkOyPh97ZCJbT9ElOpRDKex46Fo1/5VSZFzdVYN3MGoCyRNBGaX5ztAlt3uGrLZ7f6A3hI6giOIiJY7tNZZhInVoajZ0V2zB5OUxIEHFUw== moribito-github-ssh-sign-pq-mitigation
 [gpg]
 	format = ssh
 [gpg "ssh"]
