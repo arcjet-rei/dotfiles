@@ -4,5 +4,8 @@
 Include ~/.orbstack/ssh/config
 
 
+Host github.com
+  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
+
 Host *
   IdentityAgent ~/.1password/agent.sock
