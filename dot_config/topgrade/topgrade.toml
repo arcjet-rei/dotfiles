@@ -26,7 +26,7 @@
 
 # Disable specific steps - same options as the command line flag
 # disable = ["system", "emacs"]
-disable = ["emacs"]
+disable = ["emacs", "gem"]
 
 # Ignore failures for these steps
 # ignore_failures = ["powershell"]
