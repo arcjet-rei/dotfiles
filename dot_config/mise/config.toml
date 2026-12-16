@@ -3,6 +3,7 @@ bun = "latest"
 go = "1"
 java = "temurin"
 just = "latest"
+# Neovim's healthcheck fails unless its Lua is 5.1.
 lua = "5.1"
 node = { version = "lts", postinstall = "npm install -g yarn neovim" }
 python = "3"
