@@ -112,6 +112,7 @@ cleanup = true
 [post_commands]
 # "Emacs Snapshot" = "rm -rf ~/.emacs.d/elpa.bak && cp -rl ~/.emacs.d/elpa ~/.emacs.d/elpa.bak"
 "LazyVim lockfile to chezmoi" = "chezmoi re-add ~/.config/nvim/lazy-lock.json"
+"mise lockfile to chezmoi" = "chezmoi re-add ~/.config/mise/mise.lock"
 
 
 # Custom commands
