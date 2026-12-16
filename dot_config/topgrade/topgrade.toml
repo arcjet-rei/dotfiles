@@ -26,7 +26,7 @@
 
 # Disable specific steps - same options as the command line flag
 # disable = ["system", "emacs"]
-disable = ["emacs", "gem", "github_cli_skills"]
+disable = ["emacs", "gem", "github_cli_skills", "skills", "pip3"]
 
 # Ignore failures for these steps
 # ignore_failures = ["powershell"]
@@ -111,6 +111,7 @@ cleanup = true
 # Commands to run after anything
 [post_commands]
 # "Emacs Snapshot" = "rm -rf ~/.emacs.d/elpa.bak && cp -rl ~/.emacs.d/elpa ~/.emacs.d/elpa.bak"
+"LazyVim lockfile to chezmoi" = "chezmoi re-add ~/.config/nvim/lazy-lock.json"
 
 
 # Custom commands
@@ -118,7 +119,6 @@ cleanup = true
 # "Python Environment" = "~/dev/.env/bin/pip install -i https://pypi.python.org/simple -U --upgrade-strategy eager jupyter"
 # "Custom command using interactive shell (unix)" = "-i vim_upgrade"
 "Treesitter updates" = "nvim --headless '+TSUpdate' +qa"
-"LazyVim updates" = "nvim --headless '+Lazy! sync' +qa"
 # Spacemacs manages its packages through configuration layers, so update them with
 # its own updater instead of topgrade's built-in emacs step (disabled above).
 "Spacemacs packages" = "/opt/homebrew/bin/emacs --batch -l ~/.emacs.d/early-init.el -l ~/.emacs.d/init.el --eval '(configuration-layer/update-packages t)'"
