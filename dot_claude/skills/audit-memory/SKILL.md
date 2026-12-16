@@ -54,14 +54,14 @@ call a store orphaned from its name alone.
   mounted, and treat a transcript modified in the last few days as a sign of
   life.
 - List the stores you could not resolve rather than guessing.
-- Store directories start with `-`, which this machine's `find` (bfs) reads as an
+- Store directories start with `-`, which the Mac's `find` (bfs) reads as an
   option, and a store with no transcripts makes a zsh glob fail with
   `no matches found`. Prefix paths with `./` and avoid bare globs:
 
   ```bash
   cd ~/.claude/projects && for d in */; do d=${d%/}; [ -d "./$d/memory" ] || continue
     t=$(ls -t "./$d" 2>/dev/null | grep '\.jsonl$' | head -1)
-    echo "$(ls -A "./$d/memory" | wc -l | tr -d ' ') entries | last ${t:+$(stat -f %Sm -t %F "./$d/$t")} | $d"
+    echo "$(ls -A "./$d/memory" | wc -l | tr -d ' ') entries | last ${t:+$({ stat -c %y "./$d/$t" 2>/dev/null || stat -f %Sm -t %F "./$d/$t"; } | cut -c1-10)} | $d"
   done
   ```
 
