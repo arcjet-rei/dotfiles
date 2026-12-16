@@ -27,9 +27,10 @@ there only when losing it costs nothing.
 `~/.claude/rules/` (this setup keeps cross-project rules in CLAUDE.md and
 skills). If either appears, its contents belong in CLAUDE.md or a skill.
 
-**Not ours to edit:** `~/.claude/skills/synced/`, the symlinked skills
-(`find-skills` and `smithery-ai-cli`, which point into `~/.agents/skills/`),
-`asd-ste100` (a third-party clone), and plugin skills under `~/.claude/plugins/`.
+**Not ours to edit:** `~/.claude/skills/synced/`, `smithery-ai-cli` (a third-party
+skill), `asd-ste100` (a third-party clone), and plugin skills under
+`~/.claude/plugins/`. `~/.agents/skills` is a symlink to `~/.claude/skills`, not a
+separate store.
 
 **Managed by chezmoi:** `distill` (including `references/memory-stores.md`) and
 `audit-memory`, among others. `chezmoi managed` is the authority: check it before
