@@ -256,8 +256,27 @@ autoremove = true
 #     "~/src/*/",
 #     "~/.config/something"
 # ]
+# Standalone clones only. A glob would also match git worktrees, which sit on
+# feature branches that topgrade should not pull.
 repos = [
-    "~/Documents/projects/arcjet-code/*",
+    "~/Documents/projects/arcjet-code/arcjet",
+    "~/Documents/projects/arcjet-code/arcjet-docs",
+    "~/Documents/projects/arcjet-code/arcjet-go",
+    "~/Documents/projects/arcjet-code/arcjet-js",
+    "~/Documents/projects/arcjet-code/arcjet-plugin",
+    "~/Documents/projects/arcjet-code/arcjet-py",
+    "~/Documents/projects/arcjet-code/cli",
+    "~/Documents/projects/arcjet-code/cve-fixer",
+    "~/Documents/projects/arcjet-code/datasets",
+    "~/Documents/projects/arcjet-code/examples",
+    "~/Documents/projects/arcjet-code/gravity",
+    "~/Documents/projects/arcjet-code/homebrew-tap",
+    "~/Documents/projects/arcjet-code/mcp",
+    "~/Documents/projects/arcjet-code/review",
+    "~/Documents/projects/arcjet-code/skills",
+    "~/Documents/projects/arcjet-code/skills-internal",
+    "~/Documents/projects/arcjet-code/well-known-bots",
+    "~/Documents/projects/arcjet-code/wirefilter",
 ]
 
 # Don't pull the predefined git repos
